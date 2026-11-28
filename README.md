@@ -25,7 +25,7 @@
 
 ## Descrição
 
-O **EcoDenúncia** é um protótipo de aplicação web para **denúncia e gestão de resíduos urbanos** no município de **São Gonçalo do Amarante/RN**.
+O **EcoDenúncia** é um protótipo de aplicação web para **denúncia e gestão de resíduos urbanos**.
 
 O problema que o projeto busca enfrentar é o descarte irregular de lixo e entulho em locais inadequados, que costuma ser difícil de registrar e acompanhar. Com o EcoDenúncia, o cidadão registra a ocorrência, sem precisar de login, informando seus dados, tipo, endereço, bairro e foto, e uma pessoa administradora acompanha cada denúncia e atualiza seu status.
 
