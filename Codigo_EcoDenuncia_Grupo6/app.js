@@ -1,216 +1,338 @@
-// --- CONFIGURAÇÃO DO SUPABASE ---
-const SUPABASE_URL = 'https://aogkfpvftnhjccofwhwv.supabase.co';
-const SUPABASE_ANON_KEY = 'sb_publishable_ZQvJDVGX94vxHphCPMiMLQ_dBvoFBvs';
-
+// ===== 1. Configuração do Supabase =====
+const SUPABASE_URL = "https://aogkfpvftnhjccofwhwv.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_ZQvJDVGX94vxHphCPMiMLQ_dBvoFBvs";
 const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-// --------------------------------
 
+// ===== 2. Variáveis e funções auxiliares =====
 const $ = (id) => document.getElementById(id);
-let reports = []; // Começa vazio, será preenchido pelo Supabase
-let isAdmin = false;
 
-// Função para buscar os dados do banco
+// Cada status e a classe CSS que define a cor dele
+const STATUS = { "Recebida": "received", "Em análise": "analysis", "Resolvida": "resolved" };
+const MAX_PHOTO_SIZE = 1200000; // cerca de 1,2 MB
+
+let reports = [];      // denúncias vindas do banco
+let coords = null;     // localização do usuário (não aparece na tela)
+let isAdmin = false;
+let loadFailed = false;
+
+// Troca caracteres especiais para ninguém inserir HTML pelo formulário
+function escapeHTML(value) {
+  const symbols = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
+  return String(value || "").replace(/[&<>"']/g, (char) => symbols[char]);
+}
+
+// Data de hoje no formato AAAA-MM-DD, usando o horário do computador
+function today() {
+  return new Date().toLocaleDateString("en-CA");
+}
+
+// Datas no formato brasileiro (DD/MM/AAAA)
+function formatDate(dateTime) {
+  return new Date(dateTime).toLocaleDateString("pt-BR");
+}
+
+// Para datas sem horário: só inverte AAAA-MM-DD, evitando erro de fuso
+function formatDay(day) {
+  return day.slice(0, 10).split("-").reverse().join("/");
+}
+
+// Tira pontos, traços, parênteses e espaços
+function onlyDigits(text) {
+  return text.replace(/\D/g, "");
+}
+
+// Confere os dois dígitos verificadores do CPF
+function isValidCpf(cpf) {
+  // precisa ter 11 números e não pode ser tudo repetido (ex.: 11111111111)
+  if (cpf.length !== 11 || /^(\d)\1{10}$/.test(cpf)) return false;
+
+  for (const size of [9, 10]) {
+    let sum = 0;
+    for (let i = 0; i < size; i++) sum += Number(cpf[i]) * (size + 1 - i);
+    const digit = (sum * 10) % 11 % 10;
+    if (digit !== Number(cpf[size])) return false;
+  }
+  return true;
+}
+
+function showMessage(id, text, isError = false) {
+  $(id).textContent = text;
+  $(id).classList.toggle("error", isError);
+}
+
+// ===== 3. Buscar as denúncias no banco =====
 async function loadReports() {
   const { data, error } = await supabaseClient
-    .from('reports')
-    .select('*')
-    .order('created_at', { ascending: false });
-    
-  if (error) {
-    console.error("Erro ao carregar:", error);
-    return;
-  }
-  // Mapeia o formato do banco para o formato que seu HTML espera
-  reports = data.map(r => ({
-    ...r,
-    createdAt: new Date(r.created_at).getTime(), // Converte a data do banco
-    dateObserved: r.date_observed,
-    photo: r.photo_url
-  }));
+    .from("reports")
+    .select("*")
+    .order("created_at", { ascending: false });
+
+  loadFailed = Boolean(error);
+  if (error) console.error("Erro ao carregar:", error);
+  else reports = data;
+
   renderAll();
 }
 
-function escapeHTML(value = "") {
-  return String(value).replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
+// ===== 4. Mostrar os dados na tela =====
+function renderAll() {
+  renderStats();
+  renderReports();
+  if (isAdmin) renderAdmin();
 }
-function statusClass(status) {
-  if (status === "Resolvida") return "resolved";
-  if (status === "Em análise") return "analysis";
-  return "";
+
+function countByStatus(status) {
+  return reports.filter((report) => report.status === status).length;
 }
+
 function renderStats() {
+  const resolved = countByStatus("Resolvida");
   $("totalReports").textContent = reports.length;
-  $("openReports").textContent = reports.filter(r => r.status !== "Resolvida").length;
-  $("resolvedReports").textContent = reports.filter(r => r.status === "Resolvida").length;
+  $("openReports").textContent = reports.length - resolved;
+  $("resolvedReports").textContent = resolved;
 }
+
+// Monta o HTML de um cartão
+function reportCard(report) {
+  const photo = report.photo_url
+    ? `<img class="report-photo" src="${escapeHTML(report.photo_url)}" alt="Foto da denúncia" loading="lazy">`
+    : "";
+  const observed = report.date_observed
+    ? `Observada em ${formatDay(report.date_observed)} • `
+    : "";
+
+  return `
+    <article class="report-card">
+      ${photo}
+      <div class="report-body">
+        <div class="report-header">
+          <span class="report-category">${escapeHTML(report.category)}</span>
+          <span class="status ${STATUS[report.status] || ""}">${escapeHTML(report.status)}</span>
+        </div>
+        <h3>${escapeHTML(report.title)}</h3>
+        <p class="report-place">📍 ${escapeHTML(report.location)} — ${escapeHTML(report.neighborhood)}</p>
+        <p class="muted">${escapeHTML(report.description || "Sem descrição adicional.")}</p>
+        <small class="report-date">${observed}Registrada em ${formatDate(report.created_at)}</small>
+      </div>
+    </article>`;
+}
+
 function renderReports() {
   const query = $("searchReports").value.trim().toLowerCase();
-  const filter = $("statusFilter").value;
-  const filtered = reports.filter(r =>
-    (!filter || r.status === filter) &&
-    (!query || `${r.title} ${r.neighborhood} ${r.location} ${r.category}`.toLowerCase().includes(query))
-  );
-  
-  $("reportsList").innerHTML = filtered.map(r => `
-    <article class="report-card">
-      <span class="report-category">${escapeHTML(r.category)}</span>
-      <span class="status ${statusClass(r.status)}">${escapeHTML(r.status)}</span>
-      <h3>${escapeHTML(r.title)}</h3>
-      <p>📍 ${escapeHTML(r.location)} — ${escapeHTML(r.neighborhood)}</p>
-      <p>${escapeHTML(r.description || "Sem descrição adicional.")}</p>
-      <p>Registrada em ${new Date(r.createdAt).toLocaleDateString("pt-BR")}</p>
-      ${r.photo_url ? `<img class="report-photo" src="${r.photo_url}" alt="Foto anexada à denúncia">` : ""}
-    </article>`).join("");
-    
-  $("emptyReports").classList.toggle("hidden", filtered.length > 0);
+  const status = $("statusFilter").value;
+
+  const filtered = reports.filter((report) => {
+    const text = `${report.title} ${report.neighborhood} ${report.location} ${report.category}`.toLowerCase();
+    return text.includes(query) && (status === "" || report.status === status);
+  });
+
+  $("reportsList").innerHTML = filtered.map(reportCard).join("");
+
+  // Escolhe a mensagem de acordo com a situação
+  let message = "";
+  if (loadFailed) message = "Não foi possível carregar as denúncias. Verifique sua internet e recarregue a página.";
+  else if (reports.length === 0) message = "Ainda não há denúncias. Seja a primeira pessoa a registrar uma ocorrência.";
+  else if (filtered.length === 0) message = "Nenhuma denúncia encontrada com esse filtro.";
+
+  $("emptyReports").textContent = message;
+  $("emptyReports").classList.toggle("hidden", message === "");
 }
+
 function renderAdmin() {
-  $("adminReports").innerHTML = reports.length ? reports.map(r => `
+  // Resumo com a quantidade de cada status
+  $("adminSummary").innerHTML = Object.keys(STATUS)
+    .map((status) => `<div class="status ${STATUS[status]}"><strong>${countByStatus(status)}</strong> ${status}</div>`)
+    .join("");
+
+  if (reports.length === 0) {
+    $("adminReports").innerHTML = `<p class="empty-state">Nenhuma denúncia para mostrar.</p>`;
+    return;
+  }
+
+  $("adminReports").innerHTML = reports.map((report) => `
     <div class="admin-row">
-      <div><strong>${escapeHTML(r.title)}</strong><small>${escapeHTML(r.neighborhood)} • ${escapeHTML(r.location)}</small></div>
-      <select aria-label="Status de ${escapeHTML(r.title)}" data-status-id="${r.id}">
-        ${["Recebida","Em análise","Resolvida"].map(s=>`<option ${s===r.status?"selected":""}>${s}</option>`).join("")}
+      <div>
+        <strong>${escapeHTML(report.title)}</strong>
+        <small>${escapeHTML(report.location)} — ${escapeHTML(report.neighborhood)}</small>
+        <small>${escapeHTML(report.category)} • ${formatDate(report.created_at)}</small>
+      </div>
+      <select aria-label="Status de ${escapeHTML(report.title)}" data-status-id="${report.id}">
+        ${Object.keys(STATUS).map((status) =>
+          `<option ${status === report.status ? "selected" : ""}>${status}</option>`).join("")}
       </select>
-      <button type="button" data-delete-id="${r.id}">Excluir registro</button>
-    </div>`).join("") : `<p class="muted">Nenhuma denúncia registrada.</p>`;
+      <button type="button" class="btn btn-danger" data-delete-id="${report.id}">Excluir</button>
+    </div>`).join("");
 }
-function renderAll() { renderStats(); renderReports(); if (isAdmin) renderAdmin(); }
 
-$("reportDate").value = new Date().toISOString().slice(0,10);
+// ===== 5. Localização =====
+function resetLocation() {
+  coords = null;
+  $("getLocation").textContent = "📍 Usar minha localização";
+  showMessage("locationMessage", "Opcional. Ajuda a encontrar o ponto exato.");
+}
 
-// Envio de nova denúncia com Foto
+$("getLocation").addEventListener("click", () => {
+  if (!navigator.geolocation) {
+    showMessage("locationMessage", "Este navegador não oferece geolocalização.", true);
+    return;
+  }
+
+  showMessage("locationMessage", "Buscando sua localização...");
+
+  navigator.geolocation.getCurrentPosition(
+    (position) => {
+      coords = position.coords;
+      $("getLocation").textContent = "✓ Localização adicionada";
+      showMessage("locationMessage", "Ela será enviada junto com a denúncia.");
+    },
+    () => showMessage("locationMessage", "Não foi possível obter a localização. Verifique a permissão.", true),
+    { enableHighAccuracy: true, timeout: 10000 }
+  );
+});
+
+// ===== 6. Enviar uma nova denúncia =====
+
+// Envia a foto para o Storage e devolve o endereço (URL) dela
+async function uploadPhoto(file) {
+  if (!file.type.startsWith("image/")) throw new Error("Selecione um arquivo de imagem.");
+  if (file.size > MAX_PHOTO_SIZE) throw new Error("A imagem deve ter até 1,2 MB.");
+
+  const extension = file.name.split(".").pop();
+  const fileName = `${Date.now()}.${extension}`;
+  const bucket = supabaseClient.storage.from("report-photos");
+
+  const { error } = await bucket.upload(fileName, file);
+  if (error) throw new Error("Erro ao enviar a imagem: " + error.message);
+
+  return bucket.getPublicUrl(fileName).data.publicUrl;
+}
+
 $("reportForm").addEventListener("submit", async (event) => {
-  event.preventDefault();
-  const btnSubmit = event.target.querySelector('button[type="submit"]');
-  btnSubmit.disabled = true;
-  btnSubmit.textContent = "Enviando...";
-  $("formMessage").textContent = "";
+  event.preventDefault(); // não recarrega a página
 
-  const file = $("reportPhoto").files[0];
-  let photoUrl = "";
+  const button = event.target.querySelector('button[type="submit"]');
+  button.disabled = true;
+  button.textContent = "Enviando...";
+  showMessage("formMessage", "");
 
   try {
-    // 1. Se houver foto, faz o upload pro Storage
-    if (file) {
-      if (!file.type.startsWith("image/")) throw new Error("Selecione um arquivo de imagem.");
-      if (file.size > 1200000) throw new Error("A imagem deve ter até 1,2 MB.");
-      
-      const fileExt = file.name.split('.').pop();
-      const fileName = `${Date.now()}.${fileExt}`;
-      
-      const { error: uploadError } = await supabaseClient.storage
-        .from('report-photos')
-        .upload(fileName, file);
-        
-      if (uploadError) throw new Error("Erro ao subir imagem: " + uploadError.message);
+    // Confere os dados pessoais antes de enviar qualquer coisa
+    const cpf = onlyDigits($("personCpf").value);
+    const phone = onlyDigits($("personPhone").value);
+    if (!isValidCpf(cpf)) throw new Error("CPF inválido. Confira os números.");
+    if (phone.length !== 11) throw new Error("Digite o celular com DDD (11 números).");
 
-      // Pega a URL pública da imagem
-      const { data: publicUrlData } = supabaseClient.storage.from('report-photos').getPublicUrl(fileName);
-      photoUrl = publicUrlData.publicUrl;
-    }
+    const file = $("reportPhoto").files[0];
+    const photoUrl = file ? await uploadPhoto(file) : "";
 
-    // 2. Insere os dados na tabela
-    const { error: insertError } = await supabaseClient.from('reports').insert([{
-      title: $("reportTitle").value.trim(),
-      category: $("reportCategory").value,
-      location: $("reportLocation").value.trim(),
-      neighborhood: $("reportNeighborhood").value.trim(),
-      date_observed: $("reportDate").value,
-      description: $("reportDescription").value.trim(),
-      latitude: $("latitude").value,
-      longitude: $("longitude").value,
-      photo_url: photoUrl,
-      status: "Recebida"
-    }]);
+    // A função do banco salva a pessoa e a denúncia já ligadas
+    const { error } = await supabaseClient.rpc("criar_denuncia", {
+      p_nome: $("personName").value.trim(),
+      p_cpf: cpf,
+      p_celular: phone,
+      p_denuncia: {
+        title: $("reportTitle").value.trim(),
+        category: $("reportCategory").value,
+        location: $("reportLocation").value.trim(),
+        neighborhood: $("reportNeighborhood").value.trim(),
+        date_observed: $("reportDate").value || null,
+        description: $("reportDescription").value.trim(),
+        latitude: coords ? coords.latitude.toFixed(6) : null,
+        longitude: coords ? coords.longitude.toFixed(6) : null,
+        photo_url: photoUrl
+      }
+    });
 
-    if (insertError) throw new Error("Erro ao salvar denúncia: " + insertError.message);
+    if (error) throw new Error("Erro ao salvar a denúncia: " + error.message);
 
-    // Sucesso!
-    $("reportForm").reset(); 
-    $("reportDate").value = new Date().toISOString().slice(0,10);
-    $("formMessage").textContent = "Denúncia registrada com sucesso! Obrigado por contribuir.";
-    await loadReports(); // Recarrega a lista
-    $("denuncias").scrollIntoView({behavior:"smooth"});
-
-  } catch (err) {
-    $("formMessage").textContent = err.message;
+    // Deu certo: limpa o formulário e atualiza a lista
+    $("reportForm").reset();
+    $("reportDate").value = today();
+    resetLocation();
+    showMessage("formMessage", "Denúncia registrada com sucesso! Obrigado por contribuir.");
+    await loadReports();
+    $("denuncias").scrollIntoView();
+  } catch (error) {
+    showMessage("formMessage", error.message, true);
   } finally {
-    btnSubmit.disabled = false;
-    btnSubmit.textContent = "Enviar denúncia";
+    button.disabled = false;
+    button.textContent = "Enviar denúncia";
   }
 });
 
-// Geolocalização (Mantida igual)
-$("getLocation").addEventListener("click", () => {
-  const msg = $("formMessage");
-  if (!navigator.geolocation) { msg.textContent = "Este navegador não oferece geolocalização."; return; }
-  msg.textContent = "Solicitando permissão de localização…";
-  navigator.geolocation.getCurrentPosition(pos => {
-    $("latitude").value = pos.coords.latitude.toFixed(6);
-    $("longitude").value = pos.coords.longitude.toFixed(6);
-    msg.textContent = "Localização preenchida. Confira o endereço antes de enviar.";
-  }, () => { msg.textContent = "Não foi possível obter a localização. Verifique a permissão."; }, {enableHighAccuracy:true, timeout:10000});
-});
-
-// Filtros
+// ===== 7. Busca e filtro =====
 $("searchReports").addEventListener("input", renderReports);
 $("statusFilter").addEventListener("change", renderReports);
 
-// Controle do Modal Admin
-$("adminOpen").addEventListener("click", () => {
-  $("adminModal").classList.remove("hidden");
+// ===== 8. Área administrativa =====
+
+// Mostra o login ou o painel, dependendo se o usuário já entrou
+function showAdminView() {
   $("adminLoginView").classList.toggle("hidden", isAdmin);
   $("adminDashboard").classList.toggle("hidden", !isAdmin);
+  showMessage("adminMessage", "");
   if (isAdmin) renderAdmin();
-});
-$("adminClose").addEventListener("click", () => $("adminModal").classList.add("hidden"));
-$("adminModal").addEventListener("click", e => { if (e.target === $("adminModal")) $("adminModal").classList.add("hidden"); });
+}
 
-$("adminLoginForm").addEventListener("submit", e => {
-  e.preventDefault();
-  if ($("adminUser").value === "admin" && $("adminPassword").value === "admin123") {
-    isAdmin = true;
-    $("adminLoginView").classList.add("hidden");
-    $("adminDashboard").classList.remove("hidden");
-    $("loginMessage").textContent = "";
-    renderAdmin();
-  } else $("loginMessage").textContent = "Usuário ou senha inválidos.";
+$("adminOpen").addEventListener("click", () => {
+  showAdminView();
+  $("adminModal").showModal();
 });
+
+$("adminClose").addEventListener("click", () => $("adminModal").close());
+
+// Clicar fora da janela também fecha
+$("adminModal").addEventListener("click", (event) => {
+  if (event.target === $("adminModal")) $("adminModal").close();
+});
+
+// Login apenas de demonstração (não é seguro, ver README)
+$("adminLoginForm").addEventListener("submit", (event) => {
+  event.preventDefault();
+  isAdmin = $("adminUser").value === "admin" && $("adminPassword").value === "admin123";
+  showMessage("loginMessage", isAdmin ? "" : "Usuário ou senha inválidos.", !isAdmin);
+  showAdminView();
+});
+
 $("adminLogout").addEventListener("click", () => {
-  isAdmin = false; $("adminPassword").value = "";
-  $("adminDashboard").classList.add("hidden"); $("adminLoginView").classList.remove("hidden");
+  isAdmin = false;
+  $("adminPassword").value = "";
+  showAdminView();
 });
 
-// Atualizar status no banco
-$("adminReports").addEventListener("change", async e => {
-  const id = e.target.dataset.statusId;
+// Mostra o resultado de uma alteração e recarrega a lista.
+// Se o Supabase bloquear a ação, ele pode não dar erro e voltar uma lista vazia.
+async function finishAdminAction({ data, error }, successText) {
+  const failed = error || data.length === 0;
+  if (failed) console.error("Alteração não realizada:", error);
+  await loadReports();
+  showMessage("adminMessage", failed ? "Não foi possível fazer a alteração." : successText, Boolean(failed));
+}
+
+// Mudar o status
+$("adminReports").addEventListener("change", async (event) => {
+  const id = event.target.dataset.statusId;
   if (!id) return;
-  
-  const newStatus = e.target.value;
-  const { error } = await supabaseClient.from('reports').update({ status: newStatus }).eq('id', id);
-  
-  if (error) {
-    alert("Erro ao atualizar status.");
-    console.error(error);
-  } else {
-    await loadReports();
-  }
+
+  const result = await supabaseClient
+    .from("reports")
+    .update({ status: event.target.value })
+    .eq("id", id)
+    .select();
+
+  await finishAdminAction(result, "Status atualizado.");
 });
 
-// Excluir denúncia do banco
-$("adminReports").addEventListener("click", async e => {
-  const id = e.target.dataset.deleteId;
-  if (!id) return;
-  if (confirm("Deseja excluir esta denúncia permanentemente?")) {
-    const { error } = await supabaseClient.from('reports').delete().eq('id', id);
-    if (error) {
-      alert("Erro ao excluir.");
-      console.error(error);
-    } else {
-      await loadReports();
-    }
-  }
+// Excluir
+$("adminReports").addEventListener("click", async (event) => {
+  const id = event.target.dataset.deleteId;
+  if (!id || !confirm("Deseja excluir esta denúncia permanentemente?")) return;
+
+  const result = await supabaseClient.from("reports").delete().eq("id", id).select();
+
+  await finishAdminAction(result, "Denúncia excluída.");
 });
 
-// Inicializa o app buscando os dados
+// ===== 9. Início =====
+$("reportDate").value = today();
 loadReports();

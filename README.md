@@ -27,9 +27,9 @@
 
 O **EcoDenúncia** é um protótipo de aplicação web para **denúncia e gestão de resíduos urbanos** no município de **São Gonçalo do Amarante/RN**.
 
-O problema que o projeto busca enfrentar é o descarte irregular de lixo e entulho em locais inadequados, que costuma ser difícil de registrar e acompanhar. Com o EcoDenúncia, o cidadão registra a ocorrência informando tipo, endereço, bairro e foto, e uma pessoa administradora acompanha cada denúncia e atualiza seu status.
+O problema que o projeto busca enfrentar é o descarte irregular de lixo e entulho em locais inadequados, que costuma ser difícil de registrar e acompanhar. Com o EcoDenúncia, o cidadão registra a ocorrência, sem precisar de login, informando seus dados, tipo, endereço, bairro e foto, e uma pessoa administradora acompanha cada denúncia e atualiza seu status.
 
-> **Atenção:** esta entrega é um **protótipo front-end acadêmico**, não um sistema pronto para produção. Os horários de coleta e os registros de denúncia são **fictícios** e não representam dados oficiais. Veja as [limitações](#limitações-do-protótipo).
+> **Atenção:** esta entrega é um **protótipo acadêmico**, não um sistema pronto para produção. Os horários de coleta são **fictícios** e os registros de denúncia não representam dados oficiais. Veja as [limitações](#limitações-do-protótipo).
 
 Projeto desenvolvido na disciplina de **PDS** do **IFRN**, pelo Grupo 6.
 
@@ -40,44 +40,45 @@ Projeto desenvolvido na disciplina de **PDS** do **IFRN**, pelo Grupo 6.
 **Objetivos específicos:**
 
 - Permitir que o cidadão cadastre denúncias com título, tipo, endereço, bairro e foto;
+- Vincular cada denúncia a uma pessoa pelo CPF, sem exibir os dados pessoais no site;
 - Disponibilizar a consulta das denúncias, com pesquisa por bairro/título e filtro por status;
 - Apoiar o registro da localização por meio da geolocalização do navegador;
 - Permitir que a administração altere o status das denúncias;
 - Apresentar indicadores resumidos das ocorrências;
-- Servir de base para uma futura versão com back-end e banco de dados MySQL.
+- Armazenar as denúncias e as fotos na nuvem com o Supabase.
 
 ## Funcionalidades
 
 | Funcionalidade | Descrição | Status |
 |---|---|---|
-| Cadastro de denúncia | Registro com título, tipo, endereço e bairro | ✅ Disponível |
-| Foto da denúncia | Envio de imagem junto à denúncia (armazenada no `localStorage` do navegador) | ✅ Disponível (somente local) |
-| Geolocalização | Preenchimento da localização a partir do navegador, mediante permissão do usuário | ✅ Disponível |
-| Listagem de denúncias recentes | Exibe as denúncias cadastradas | ✅ Disponível |
-| Pesquisa e filtro | Busca por bairro/título e filtro por status | ✅ Disponível |
-| Painel administrativo | Alteração do status das denúncias (ex.: marcar como "Resolvida") | ✅ Disponível (autenticação demonstrativa) |
-| Indicadores | Resumo das denúncias no topo da página | ✅ Disponível |
-| Calendário de coleta | Exibição de dias e horários de coleta | 🚧 Parcial (apenas exemplos fictícios, sem dados oficiais) |
-| Persistência dos dados | Dados mantidos ao recarregar a página | 🚧 Parcial (apenas no `localStorage` do mesmo navegador) |
-| Conexão com o banco MySQL | Gravação e consulta das denúncias no banco | 📅 Prevista (ainda não disponível) |
-| Autenticação segura | Login administrativo com senha protegida (hash) | 📅 Prevista (ainda não disponível) |
-| Relatórios por período/bairro | Geração de relatórios filtrados | 📅 Prevista (não identificada no protótipo atual) |
+| Cadastro de denúncia | Título, tipo, endereço, bairro, data e descrição, sem login | ✅ Disponível |
+| Dados do denunciante | Nome, CPF e celular em tabela que o site não consegue ler | ✅ Disponível |
+| Foto da denúncia | Imagem de até 1,2 MB salva no Supabase Storage | ✅ Disponível |
+| Geolocalização | Opcional; as coordenadas são salvas, mas não aparecem na tela | ✅ Disponível |
+| Listagem de denúncias recentes | Cartões com foto, status e datas | ✅ Disponível |
+| Pesquisa e filtro | Busca por título, bairro, endereço ou tipo e filtro por status | ✅ Disponível |
+| Painel administrativo | Resumo por status, alteração de status e exclusão | ✅ Disponível (autenticação demonstrativa) |
+| Indicadores | Registradas, em aberto e resolvidas | ✅ Disponível |
+| Persistência dos dados | Banco de dados na nuvem (Supabase) | ✅ Disponível |
+| Calendário de coleta | Dias e períodos de coleta | 🚧 Parcial (exemplos fictícios) |
+| Autenticação segura | Login administrativo com Supabase Auth | 📅 Prevista |
+| Relatórios por período/bairro | Relatórios filtrados | 📅 Prevista |
 
 ## Tecnologias utilizadas
 
 | Categoria | Tecnologia |
 |---|---|
-| Linguagens | HTML, CSS e JavaScript |
-| Armazenamento atual | `localStorage` do navegador |
-| Banco de dados (estrutura) | MySQL — script `database.sql` (ainda não conectado ao site) |
-| Ferramentas | Git, GitHub, VS Code (opcional: extensão Live Server) |
+| Linguagens | HTML, CSS, JavaScript e SQL |
+| Banco de dados | Supabase (PostgreSQL) |
+| Armazenamento de fotos | Supabase Storage |
+| Ferramentas | Git, GitHub, VS Code (extensão Live Server) |
 | Navegadores | Chrome, Firefox ou Edge atualizados |
 
 ## Pré-requisitos
 
 - Um **navegador moderno** (Chrome, Firefox ou Edge);
-- Opcional: [VS Code](https://code.visualstudio.com/) com a extensão **Live Server**, para servir a pasta localmente (necessário se a geolocalização não funcionar ao abrir o arquivo diretamente);
-- Opcional: [MySQL](https://www.mysql.com/), apenas para criar a estrutura do banco com `database.sql` (o site ainda não usa o banco).
+- **Internet**, porque os dados ficam no Supabase;
+- Recomendado: [VS Code](https://code.visualstudio.com/) com a extensão **Live Server**.
 
 Não é necessário instalar dependências nem compilar o projeto.
 
@@ -90,15 +91,19 @@ git clone https://github.com/ericcaetano-crypto/Ecodenuncia.git
 cd Ecodenuncia/Codigo_EcoDenuncia_Grupo6
 ```
 
-Ou baixe o ZIP pelo GitHub (**Code → Download ZIP**) e extraia todos os arquivos para uma pasta.
+Ou baixe o ZIP pelo GitHub (**Code → Download ZIP**) e extraia todos os arquivos.
 
-### 2. Abrir a aplicação
+### 2. Preparar o banco de dados (uma única vez)
 
-Abra o arquivo `index.html` em um navegador moderno.
+A URL e a chave pública do Supabase ficam no começo do `app.js`. O projeto precisa da tabela `reports` e do bucket público `report-photos`.
 
-> **Geolocalização:** se ela não funcionar abrindo o arquivo diretamente, execute a pasta por um servidor local, como a extensão **Live Server** do VS Code (clique com o botão direito em `index.html` → *Open with Live Server*). O navegador também solicitará permissão para acessar a localização.
+No painel do Supabase, abra **SQL Editor → New query**, cole o conteúdo de `pessoas.sql` e clique em **Run**. Se o banco do grupo já foi configurado, pule este passo.
 
-### 3. Acessar a área administrativa
+### 3. Abrir a aplicação
+
+No VS Code, clique com o botão direito em `index.html` → *Open with Live Server*.
+
+### 4. Acessar a área administrativa
 
 Clique em **Área administrativa** e use as credenciais demonstrativas:
 
@@ -107,43 +112,43 @@ Clique em **Área administrativa** e use as credenciais demonstrativas:
 | Usuário | `admin` |
 | Senha | `admin123` |
 
-### 4. (Opcional) Criar a estrutura do banco de dados
-
-```bash
-mysql -u root -p -e "CREATE DATABASE ecodenuncia;"
-mysql -u root -p ecodenuncia < database.sql
-```
-
-> O site **ainda não está conectado** ao banco; este passo apenas cria a estrutura para a futura versão.
+Os dados pessoais **não** aparecem nesse painel. Quem tem acesso ao projeto no Supabase os consulta em `denuncias_com_pessoas`.
 
 ### Roteiro rápido de teste
 
-1. Cadastre uma denúncia com título, tipo, endereço e bairro.
-2. Confira se ela aparece em **Denúncias recentes**.
-3. Use a busca por bairro/título e o filtro de status.
-4. Entre no painel administrativo e altere o status.
-5. Marque uma denúncia como **Resolvida** e confira os indicadores no topo.
-6. Recarregue a página e confirme que os dados continuam no mesmo navegador.
+1. Cadastre uma denúncia com dados fictícios (exemplo de CPF: `529.982.247-25`).
+2. Confira se ela aparece em **Denúncias recentes**, sem os dados pessoais.
+3. No Supabase, confira o registro em `denuncias_com_pessoas`.
+4. Use a busca e o filtro de status.
+5. No painel administrativo, marque a denúncia como **Resolvida** e confira os indicadores.
+6. Recarregue a página e confirme que os dados continuam lá.
 
 ## Limitações do protótipo
 
-- Os dados ficam no `localStorage` e **não são compartilhados** entre computadores ou navegadores;
-- A autenticação administrativa é **apenas demonstrativa** e não é segura para uso real;
-- As fotos são guardadas no armazenamento local do navegador;
-- O calendário de coleta contém **exemplos fictícios**, que precisam ser substituídos por dados oficiais;
-- O `database.sql` cria a estrutura do MySQL, mas o site **não está conectado** ao banco;
-- Para uso real, é necessário implementar um back-end (por exemplo, Node.js/Express ou PHP), autenticação segura, upload protegido de arquivos, uma API e a conexão com o MySQL.
+- A autenticação administrativa é **apenas demonstrativa**: a senha fica visível no código;
+- Se as regras do Supabase permitem alterar e excluir com a chave pública, qualquer pessoa pode fazer isso, mesmo sem o login;
+- Sem login do cidadão, não é possível confirmar se o CPF pertence a quem enviou;
+- Se o CPF já estiver cadastrado, o nome e o celular antigos são mantidos;
+- Excluir uma denúncia não apaga a foto nem o cadastro da pessoa;
+- O calendário de coleta contém **exemplos fictícios**;
+- Dados pessoais seguem a **LGPD**: use apenas dados fictícios nos testes.
+
+---
 
 ## Estrutura do projeto
 
 ```
-Codigo_EcoDenuncia_Grupo6/
-├── index.html     # Interface do sistema
-├── style.css      # Estilos responsivos
-├── app.js         # Cadastro e listagem, pesquisa, filtro, geolocalização e painel administrativo
-├── database.sql   # Estrutura inicial do banco de dados MySQL
-└── README.md      # Documentação do projeto
+Ecodenuncia/
+├── README.md                  # Apresentação do projeto
+└── Codigo_EcoDenuncia_Grupo6/
+    ├── index.html             # Interface do sistema
+    ├── style.css              # Estilos responsivos
+    ├── app.js                 # Funcionamento da página e integração com o Supabase
+    ├── pessoas.sql            # Tabela de pessoas e função de envio
+    └── README.md              # Detalhes do código e do banco
 ```
+
+---
 
 ## Equipe
 

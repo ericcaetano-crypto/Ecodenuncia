@@ -7,83 +7,204 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+
+  <!-- Cabeçalho -->
   <header class="topbar">
-    <div class="brand"><span class="brand-icon">♻</span><div><strong>EcoDenúncia</strong><small>Gestão de resíduos urbanos</small></div></div>
-    <nav><a href="#denunciar">Fazer denúncia</a><a href="#denuncias">Denúncias</a><a href="#coleta">Coleta</a><button class="btn btn-outline" id="adminOpen">Área administrativa</button></nav>
+    <div class="brand">
+      <span class="brand-icon">♻</span>
+      <div><strong>EcoDenúncia</strong><small>Gestão de resíduos urbanos</small></div>
+    </div>
+    <nav>
+      <a href="#denunciar">Fazer denúncia</a>
+      <a href="#denuncias">Denúncias</a>
+      <a href="#coleta">Coleta</a>
+      <button type="button" class="btn btn-outline" id="adminOpen">Área administrativa</button>
+    </nav>
   </header>
+
   <main>
+    <!-- Apresentação -->
     <section class="hero">
-      <div class="hero-copy">
+      <div>
         <span class="eyebrow">CIDADE LIMPA, RESPONSABILIDADE DE TODOS</span>
-        <h1>Ajude a cuidar<br>da nossa cidade.</h1>
+        <h1>Ajude a cuidar da nossa cidade.</h1>
         <p>Registre pontos de descarte irregular, acompanhe denúncias e consulte os dias de coleta do seu bairro.</p>
-        <a class="btn btn-primary" href="#denunciar">Registrar uma denúncia <span>→</span></a>
+        <a class="btn btn-primary" href="#denunciar">Registrar uma denúncia →</a>
       </div>
-      <div class="hero-art" aria-label="Ilustração de cidade sustentável">
-        <div class="sun"></div><div class="hill hill-back"></div><div class="hill hill-front"></div>
-        <div class="building b1"></div><div class="building b2"></div><div class="building b3"></div>
-        <div class="tree tree1">♣</div><div class="tree tree2">♣</div><div class="recycle">♻</div>
-        <div class="art-caption">Pequenas atitudes<br>transformam espaços.</div>
+      <div class="panel">
+        <h3>Como acompanhar sua denúncia</h3>
+        <ol class="steps">
+          <li><strong>Recebida</strong><small>A denúncia foi registrada no sistema.</small></li>
+          <li><strong>Em análise</strong><small>O local está sendo verificado.</small></li>
+          <li><strong>Resolvida</strong><small>O problema foi solucionado.</small></li>
+        </ol>
       </div>
     </section>
 
+    <!-- Indicadores -->
     <section class="stats">
-      <div><span class="stat-icon">📍</span><div><strong id="totalReports">0</strong><small>Denúncias registradas</small></div></div>
-      <div><span class="stat-icon">🟡</span><div><strong id="openReports">0</strong><small>Em análise</small></div></div>
-      <div><span class="stat-icon">✅</span><div><strong id="resolvedReports">0</strong><small>Resolvidas</small></div></div>
+      <div class="stat"><strong id="totalReports">0</strong><small>Registradas</small></div>
+      <div class="stat"><strong id="openReports">0</strong><small>Em aberto</small></div>
+      <div class="stat"><strong id="resolvedReports">0</strong><small>Resolvidas</small></div>
     </section>
 
-    <section class="section two-col" id="denunciar">
-      <div class="section-intro">
-        <span class="eyebrow">PARTICIPE</span><h2>Encontrou descarte irregular?</h2>
-        <p>Preencha as informações abaixo. Informe um local claro para ajudar a equipe responsável a encontrar o ponto.</p>
-        <div class="notice"><strong>Importante</strong><p>As denúncias deste protótipo agora ficam salvas em nosso banco de dados na nuvem. Não envie informações pessoais sensíveis.</p></div>
+    <!-- Formulário -->
+    <section class="section two-columns" id="denunciar">
+      <div>
+        <span class="eyebrow">PARTICIPE</span>
+        <h2>Encontrou descarte irregular?</h2>
+        <p class="muted">Preencha as informações ao lado. Informe um local claro para ajudar a equipe responsável a encontrar o ponto.</p>
+        <div class="notice">
+          <strong>Importante</strong>
+          <p>A denúncia aparece publicamente no site, mas seu nome, CPF e celular não. Não escreva dados pessoais no título, no endereço ou na descrição.</p>
+        </div>
       </div>
+
       <form id="reportForm" class="panel">
         <h3>Nova denúncia</h3>
-        <label for="reportTitle">Título da ocorrência *</label><input id="reportTitle" required maxlength="90" placeholder="Ex.: Entulho em terreno baldio">
+
+        <fieldset>
+          <legend>Seus dados (não aparecem no site)</legend>
+
+          <label for="personName">Nome completo *</label>
+          <input id="personName" required minlength="3" maxlength="100" autocomplete="name">
+
+          <div class="inline-fields">
+            <div>
+              <label for="personCpf">CPF *</label>
+              <input id="personCpf" required maxlength="14" inputmode="numeric" placeholder="000.000.000-00">
+            </div>
+            <div>
+              <label for="personPhone">Celular com DDD *</label>
+              <input id="personPhone" type="tel" required maxlength="15" autocomplete="tel-national" placeholder="(84) 90000-0000">
+            </div>
+          </div>
+        </fieldset>
+
+        <label for="reportTitle">Título da ocorrência *</label>
+        <input id="reportTitle" required maxlength="90" placeholder="Ex.: Entulho em terreno baldio">
+
         <label for="reportCategory">Tipo de resíduo *</label>
-        <select id="reportCategory" required><option value="">Selecione uma opção</option><option>Entulho de construção</option><option>Lixo doméstico</option><option>Móveis e objetos</option><option>Poda e restos vegetais</option><option>Resíduo eletrônico</option><option>Outro</option></select>
-        <label for="reportLocation">Localização / endereço *</label><input id="reportLocation" required maxlength="180" placeholder="Rua, número, bairro ou ponto de referência">
-        <div class="inline-fields"><div><label for="reportNeighborhood">Bairro *</label><input id="reportNeighborhood" required maxlength="80" placeholder="Nome do bairro"></div><div><label for="reportDate">Data observada</label><input id="reportDate" type="date"></div></div>
-        <label for="reportDescription">Descrição</label><textarea id="reportDescription" rows="3" maxlength="600" placeholder="Descreva brevemente a situação"></textarea>
-        <label for="reportPhoto">Foto (opcional)</label><input id="reportPhoto" type="file" accept="image/*">
-        <div class="inline-fields geo-fields"><div><label for="latitude">Latitude</label><input id="latitude" placeholder="Opcional" readonly></div><div><label for="longitude">Longitude</label><input id="longitude" placeholder="Opcional" readonly></div></div>
-        <button class="btn btn-soft" type="button" id="getLocation">◎ Usar minha localização</button>
-        <button class="btn btn-primary btn-full" type="submit">Enviar denúncia</button>
-        <p id="formMessage" class="form-message" role="status"></p>
+        <select id="reportCategory" required>
+          <option value="">Selecione uma opção</option>
+          <option>Entulho de construção</option>
+          <option>Lixo doméstico</option>
+          <option>Móveis e objetos</option>
+          <option>Poda e restos vegetais</option>
+          <option>Resíduo eletrônico</option>
+          <option>Outro</option>
+        </select>
+
+        <label for="reportLocation">Endereço ou ponto de referência *</label>
+        <input id="reportLocation" required maxlength="180" placeholder="Ex.: Rua, número ou perto de algum lugar conhecido">
+
+        <div class="inline-fields">
+          <div>
+            <label for="reportNeighborhood">Bairro *</label>
+            <input id="reportNeighborhood" required maxlength="80" placeholder="Nome do bairro">
+          </div>
+          <div>
+            <label for="reportDate">Data observada</label>
+            <input id="reportDate" type="date">
+          </div>
+        </div>
+
+        <!-- A localização é guardada pelo JavaScript, sem campos na tela -->
+        <div class="location-box">
+          <button type="button" class="btn btn-soft" id="getLocation">📍 Usar minha localização</button>
+          <small id="locationMessage" class="muted" role="status">Opcional. Ajuda a encontrar o ponto exato.</small>
+        </div>
+
+        <label for="reportDescription">Descrição</label>
+        <textarea id="reportDescription" rows="3" maxlength="600" placeholder="Descreva brevemente a situação"></textarea>
+
+        <label for="reportPhoto">Foto (opcional, até 1,2 MB)</label>
+        <input id="reportPhoto" type="file" accept="image/*">
+
+        <label class="consent">
+          <input id="consent" type="checkbox" required>
+          Autorizo o uso do meu nome, CPF e celular pela administração para identificar e acompanhar esta denúncia.
+        </label>
+
+        <button type="submit" class="btn btn-primary btn-full">Enviar denúncia</button>
+        <p id="formMessage" class="message" role="status"></p>
       </form>
     </section>
 
+    <!-- Lista de denúncias -->
     <section class="section" id="denuncias">
-      <div class="section-heading"><div><span class="eyebrow">ACOMPANHAMENTO</span><h2>Denúncias recentes</h2></div><div class="filters"><input id="searchReports" placeholder="Buscar por bairro ou título"><select id="statusFilter"><option value="">Todos os status</option><option>Recebida</option><option>Em análise</option><option>Resolvida</option></select></div></div>
+      <div class="section-heading">
+        <div>
+          <span class="eyebrow">ACOMPANHAMENTO</span>
+          <h2>Denúncias recentes</h2>
+        </div>
+        <div class="filters">
+          <input id="searchReports" type="search" aria-label="Buscar denúncias" placeholder="Buscar por título, bairro, rua ou tipo">
+          <select id="statusFilter" aria-label="Filtrar por status">
+            <option value="">Todos os status</option>
+            <option>Recebida</option>
+            <option>Em análise</option>
+            <option>Resolvida</option>
+          </select>
+        </div>
+      </div>
       <div id="reportsList" class="reports-grid"></div>
-      <p id="emptyReports" class="empty-state">Ainda não há denúncias. Seja a primeira pessoa a registrar uma ocorrência.</p>
+      <p id="emptyReports" class="empty-state">Carregando denúncias...</p>
     </section>
 
-    <section class="section collection-section" id="coleta">
-      <div><span class="eyebrow">INFORMAÇÃO ÚTIL</span><h2>Calendário de coleta</h2><p>Consulte os dias de coleta cadastrados para cada bairro. Os dados abaixo são exemplos e devem ser atualizados pela administração municipal.</p></div>
-      <div class="panel collection-panel">
+    <!-- Calendário de coleta -->
+    <section class="section two-columns collection" id="coleta">
+      <div>
+        <span class="eyebrow">INFORMAÇÃO ÚTIL</span>
+        <h2>Calendário de coleta</h2>
+        <p class="muted">Consulte os dias de coleta de cada bairro. Os dados são exemplos e devem ser atualizados pela administração municipal.</p>
+      </div>
+      <div class="panel">
         <div class="collection-row"><span class="day">SEG / QUI</span><div><strong>Centro</strong><small>Coleta domiciliar — manhã</small></div></div>
         <div class="collection-row"><span class="day">TER / SEX</span><div><strong>Jardim das Flores</strong><small>Coleta domiciliar — manhã</small></div></div>
         <div class="collection-row"><span class="day">QUA / SÁB</span><div><strong>Nova Esperança</strong><small>Coleta domiciliar — tarde</small></div></div>
-        <small class="muted">Calendário demonstrativo. Confirme os horários oficiais com o serviço municipal.</small>
+        <p class="muted">Calendário demonstrativo. Confirme os horários oficiais com o serviço municipal.</p>
       </div>
     </section>
   </main>
-  <footer><div class="brand"><span class="brand-icon">♻</span><div><strong>EcoDenúncia</strong><small>Uma cidade melhor começa com a participação de todos.</small></div></div><span>Protótipo acadêmico • São Gonçalo do Amarante/RN</span></footer>
 
-  <div class="modal-backdrop hidden" id="adminModal">
-    <section class="modal panel">
-      <button class="modal-close" id="adminClose" aria-label="Fechar">×</button>
+  <footer>
+    <strong>♻ EcoDenúncia</strong>
+    <small>Protótipo acadêmico • São Gonçalo do Amarante/RN</small>
+  </footer>
+
+  <!-- Janela da área administrativa -->
+  <dialog id="adminModal">
+    <div class="modal-content">
+      <button type="button" class="modal-close" id="adminClose" aria-label="Fechar">×</button>
+
       <div id="adminLoginView">
-        <span class="eyebrow">ACESSO RESTRITO</span><h2>Área administrativa</h2><p>Entre para gerenciar o status das denúncias deste protótipo.</p>
-        <form id="adminLoginForm"><label for="adminUser">Usuário</label><input id="adminUser" required autocomplete="username" value="admin"><label for="adminPassword">Senha</label><input id="adminPassword" type="password" required autocomplete="current-password" placeholder="Senha demonstrativa"><button class="btn btn-primary btn-full">Entrar</button><p class="muted">Demonstração local: usuário <b>admin</b> e senha <b>admin123</b>.</p><p id="loginMessage" class="form-message"></p></form>
+        <span class="eyebrow">ACESSO RESTRITO</span>
+        <h2>Área administrativa</h2>
+        <p class="muted">Entre para gerenciar as denúncias.</p>
+        <form id="adminLoginForm">
+          <label for="adminUser">Usuário</label>
+          <input id="adminUser" required autocomplete="username" value="admin">
+          <label for="adminPassword">Senha</label>
+          <input id="adminPassword" type="password" required autocomplete="current-password" placeholder="Senha de demonstração">
+          <button type="submit" class="btn btn-primary btn-full">Entrar</button>
+          <p class="muted">Demonstração: usuário <b>admin</b> e senha <b>admin123</b>.</p>
+          <p id="loginMessage" class="message error" role="status"></p>
+        </form>
       </div>
-      <div id="adminDashboard" class="hidden"><span class="eyebrow">PAINEL</span><h2>Gerenciar denúncias</h2><p class="muted">Altere o status e remova registros de demonstração.</p><div id="adminReports"></div><button class="btn btn-outline" id="adminLogout">Sair</button></div>
-    </section>
-  </div>
-  
+
+      <div id="adminDashboard" class="hidden">
+        <span class="eyebrow">PAINEL</span>
+        <h2>Gerenciar denúncias</h2>
+        <p class="muted">Altere o status ou exclua um registro. A exclusão é permanente.</p>
+        <div id="adminSummary" class="admin-summary"></div>
+        <p id="adminMessage" class="message" role="status"></p>
+        <div id="adminReports"></div>
+        <button type="button" class="btn btn-outline" id="adminLogout">Sair</button>
+      </div>
+    </div>
+  </dialog>
+
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="app.js"></script>
 </body>

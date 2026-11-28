@@ -1,36 +1,95 @@
-# EcoDenúncia — Sistema de Denúncia e Gestão de Resíduos Urbanos
+# EcoDenúncia — Denúncia e Gestão de Resíduos Urbanos
 
-Protótipo acadêmico inicial para o projeto do Grupo 6.
+Protótipo acadêmico do Grupo 6, referente a São Gonçalo do Amarante/RN.
+O site permite registrar pontos de descarte irregular de lixo e acompanhar a situação de cada denúncia.
 
-## Conteúdo
-- `index.html`: interface do sistema.
-- `style.css`: estilos responsivos.
-- `app.js`: cadastro e listagem de denúncias, pesquisa, filtro, geolocalização e painel administrativo demonstrativo.
-- `database.sql`: estrutura inicial do banco de dados MySQL.
+## Tecnologias
+- HTML, CSS e JavaScript (sem framework).
+- [Supabase](https://supabase.com): banco de dados e armazenamento das fotos na nuvem.
+
+## Arquivos
+| Arquivo | O que faz |
+|---|---|
+| `index.html` | Estrutura da página: apresentação, formulário, lista, calendário e painel. |
+| `style.css` | Visual do site, dividido em seções numeradas, com ajustes para celular. |
+| `app.js` | Comunicação com o Supabase e funcionamento da página. |
+| `pessoas.sql` | Cria a tabela privada de pessoas e a função de envio. |
+
+## Funcionalidades
+- Identificação de quem denuncia (nome, CPF e celular), sem precisar de login.
+- Cadastro de denúncia com título, tipo de resíduo, endereço, bairro, data e descrição.
+- Foto opcional (até 1,2 MB).
+- Localização opcional pelo navegador. As coordenadas são salvas no banco, mas não aparecem na tela.
+- Lista com busca (título, bairro, endereço ou tipo) e filtro por status.
+- Indicadores: registradas, em aberto (recebidas + em análise) e resolvidas.
+- Área administrativa para ver o resumo, mudar o status e excluir denúncias.
+- Calendário de coleta (dados de exemplo).
+
+## Dados pessoais
+Antes de usar, rode o arquivo `pessoas.sql` uma vez no Supabase (**SQL Editor → New query → Run**).
+
+- A tabela `pessoas` guarda nome, CPF e celular. O site não consegue ler essa tabela.
+- A coluna `reports.pessoa_id` liga cada denúncia a uma pessoa. O CPF não se repete.
+- O envio passa pela função `criar_denuncia`.
+- Para ver quem enviou cada denúncia, abra `denuncias_com_pessoas` no Table Editor ou rode:
+  `select * from denuncias_com_pessoas order by created_at desc;`
+- Para apagar os dados de uma pessoa, exclua primeiro as denúncias dela e depois a linha em `pessoas`.
 
 ## Como executar
-1. Extraia todos os arquivos para uma pasta.
-2. Abra `index.html` em um navegador moderno.
-3. Para testar a área administrativa, clique em **Área administrativa**.
-4. Credenciais demonstrativas: usuário `admin`; senha `admin123`.
+1. Coloque os três arquivos (`index.html`, `style.css` e `app.js`) na mesma pasta.
+2. Abra a pasta no VS Code e use a extensão **Live Server** (ou outro servidor local).
+3. É necessário ter internet, porque os dados ficam no Supabase.
 
-Se a geolocalização não funcionar abrindo o arquivo diretamente, execute a pasta por um servidor local (por exemplo, a extensão Live Server do VS Code). O navegador também solicitará permissão para acessar a localização.
+Abrir o `index.html` direto pelo arquivo pode impedir a geolocalização em alguns navegadores.
 
-## Testes rápidos
-1. Cadastre uma denúncia com título, tipo, endereço e bairro.
-2. Confira se ela aparece em “Denúncias recentes”.
-3. Use a busca por bairro/título e o filtro de status.
-4. Entre no painel administrativo e altere o status.
-5. Marque uma denúncia como “Resolvida” e confira os indicadores no topo.
-6. Recarregue a página e confirme que os dados continuam no mesmo navegador.
+Área administrativa (demonstração): usuário `admin`, senha `admin123`.
 
-## Limitações importantes
-Esta entrega é um **protótipo front-end**, não um sistema pronto para produção:
-- Os dados ficam no `localStorage` do navegador e não são compartilhados entre computadores.
-- A autenticação administrativa é apenas demonstrativa; não é segura para uso real.
-- O campo de foto guarda a imagem no armazenamento local do navegador.
-- O calendário contém exemplos fictícios que precisam ser substituídos por dados oficiais.
-- O arquivo `database.sql` cria a estrutura do MySQL, mas o site ainda não está conectado ao banco.
-- Para publicar de verdade, é necessário implementar um backend (por exemplo, Node.js/Express ou PHP), autenticação segura, upload protegido, API e conexão ao MySQL.
+## Banco de dados (Supabase)
+A URL do projeto e a chave pública ficam no começo do `app.js`.
 
-Projeto referente a São Gonçalo do Amarante/RN. Os horários de coleta e os registros de denúncia deste protótipo não são dados oficiais.
+**Tabela `reports`**
+
+| Coluna | Conteúdo |
+|---|---|
+| `id` | Identificador da denúncia (gerado pelo banco) |
+| `created_at` | Data e hora do registro (gerada pelo banco) |
+| `title` | Título |
+| `category` | Tipo de resíduo |
+| `location` | Endereço ou ponto de referência |
+| `neighborhood` | Bairro |
+| `date_observed` | Data em que o problema foi visto (pode ficar vazia) |
+| `description` | Descrição |
+| `latitude`, `longitude` | Coordenadas (precisam aceitar valor vazio / *nullable*) |
+| `photo_url` | Endereço da foto |
+| `status` | `Recebida`, `Em análise` ou `Resolvida` |
+| `pessoa_id` | Quem enviou (liga com a tabela `pessoas`) |
+
+**Storage:** bucket público chamado `report-photos`.
+
+**Permissões (RLS):** para todas as funções funcionarem, o site precisa conseguir ler, inserir, atualizar e excluir na tabela, além de enviar arquivos ao bucket.
+
+## Como testar
+0. Use dados pessoais fictícios, por exemplo o CPF `529.982.247-25`.
+1. Cadastre uma denúncia **sem** foto e sem localização.
+2. Cadastre outra **com** foto e localização.
+3. Confira se as duas aparecem em "Denúncias recentes".
+4. Teste a busca e o filtro de status.
+5. No painel, mude uma denúncia para "Resolvida" e confira os indicadores.
+6. Exclua um registro de teste.
+7. Recarregue a página e confira se os dados continuam lá.
+
+## Limitações
+Este é um protótipo e **não está pronto para uso real**:
+- O login do administrador é conferido no próprio JavaScript, então qualquer pessoa consegue ver a senha.
+- Se as permissões do Supabase liberam atualizar e excluir com a chave pública, qualquer pessoa pode alterar ou apagar denúncias, mesmo sem o login. Para corrigir, é preciso usar o Supabase Auth e regras RLS que permitam essas ações só ao administrador.
+- As coordenadas não aparecem na tela, mas continuam salvas no banco.
+- Excluir uma denúncia não apaga a foto do Storage.
+- O calendário de coleta tem exemplos fictícios, que não são dados oficiais.
+- Sem login, não dá para confirmar que o CPF é de quem está enviando. O site só confere se o número é válido.
+- Se o CPF já estiver cadastrado, o nome e o celular antigos são mantidos.
+- Dados pessoais seguem a LGPD: nos testes, use dados fictícios.
+
+## Próximos passos
+1. Login de administrador com Supabase Auth.
+2. Ajustar as regras RLS.
+3. Substituir o calendário por dados oficiais.
