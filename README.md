@@ -156,9 +156,9 @@ Ecodenuncia/
 
 | Integrantes |
 |---|
-| Samuellyson Jacó |
-| Pedro Lucas |
-| Eric Caetano |
-| José Henrique |
+| Samuellyson Jacó Guilherme de Lima |
+| Pedro Lucas Teixeira Torres |
+| Eric Caetano Nunes |
+| José Henrique da Silva |
 
-**Professora:** Raquel Lopes de Olieveira
+**Professora:** Raquel Lopes de Oliveira
