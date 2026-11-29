@@ -104,8 +104,19 @@ nav a:hover { color: var(--green); }
 .section { padding-top: 64px; padding-bottom: 64px; scroll-margin-top: 70px; }
 .two-columns { display: grid; grid-template-columns: 2fr 3fr; gap: 48px; align-items: start; }
 .panel { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 26px; }
-footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; padding-top: 24px; padding-bottom: 24px; background: #fff; }
-footer small { color: var(--muted); }
+
+/* Rodapé */
+footer { padding-top: 40px; padding-bottom: 20px; background: var(--green-dark); color: #fff; font-size: 13px; }
+.footer-columns { display: grid; grid-template-columns: 2fr 2fr 1fr; gap: 32px; }
+footer p { margin: 0 0 12px; }
+footer ul { list-style: none; margin: 0; padding: 0; }
+footer li { margin-bottom: 6px; }
+footer summary { cursor: pointer; font-weight: 700; }
+footer details p { margin-top: 8px; }
+footer nav { flex-direction: column; align-items: flex-start; align-content: flex-start; gap: 6px; font-weight: 400; }
+footer nav h3 { margin-bottom: 6px; }
+footer nav a:hover { color: #fff; text-decoration: underline; }
+.footer-bottom { margin-top: 24px; padding-top: 16px; border-top: 1px solid #ffffff33; }
 
 /* ===== 4. Apresentação e indicadores ===== */
 .hero {
@@ -232,7 +243,7 @@ dialog::backdrop { background: #0d2119b0; }
 /* ===== 9. Telas menores ===== */
 @media (max-width: 800px) {
   .topbar { position: static; }
-  .hero, .two-columns { grid-template-columns: 1fr; gap: 30px; }
+  .hero, .two-columns, .footer-columns { grid-template-columns: 1fr; gap: 30px; }
   .section { padding-top: 44px; padding-bottom: 44px; scroll-margin-top: 0; }
   .section-heading { flex-direction: column; align-items: stretch; }
   .filters { width: 100%; }

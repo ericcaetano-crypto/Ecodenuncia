@@ -27,6 +27,7 @@ O site permite registrar pontos de descarte irregular de lixo e acompanhar a sit
 - Indicadores: registradas, em aberto (recebidas + em análise) e resolvidas.
 - Área administrativa para ver o resumo, mudar o status e excluir denúncias.
 - Calendário de coleta (dados de exemplo).
+- Rodapé com contatos de exemplo, links rápidos e aviso sobre o uso dos dados.
 
 ## Dados pessoais
 Antes de usar, rode o arquivo `pessoas.sql` uma vez no Supabase (**SQL Editor → New query → Run**).
