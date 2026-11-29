@@ -17,6 +17,7 @@
     <nav>
       <a href="#denunciar">Fazer denúncia</a>
       <a href="#denuncias">Denúncias</a>
+      <a href="#minhas">Minhas denúncias</a>
       <a href="#coleta">Coleta</a>
       <button type="button" class="btn btn-outline" id="adminOpen">Área administrativa</button>
     </nav>
@@ -95,6 +96,13 @@
           <option>Outro</option>
         </select>
 
+        <!-- A localização é guardada pelo JavaScript e usada para sugerir o endereço -->
+        <div class="location-box">
+          <button type="button" class="btn btn-soft" id="getLocation">📍 Usar minha localização</button>
+          <small id="locationMessage" class="muted" role="status">Opcional. Preenche o endereço automaticamente.</small>
+          <small class="credit">A localização é consultada no <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a> para sugerir o endereço.</small>
+        </div>
+
         <label for="reportLocation">Endereço ou ponto de referência *</label>
         <input id="reportLocation" required maxlength="180" placeholder="Ex.: Rua, número ou perto de algum lugar conhecido">
 
@@ -107,12 +115,6 @@
             <label for="reportDate">Data observada</label>
             <input id="reportDate" type="date">
           </div>
-        </div>
-
-        <!-- A localização é guardada pelo JavaScript, sem campos na tela -->
-        <div class="location-box">
-          <button type="button" class="btn btn-soft" id="getLocation">📍 Usar minha localização</button>
-          <small id="locationMessage" class="muted" role="status">Opcional. Ajuda a encontrar o ponto exato.</small>
         </div>
 
         <label for="reportDescription">Descrição</label>
@@ -150,6 +152,28 @@
       </div>
       <div id="reportsList" class="reports-grid"></div>
       <p id="emptyReports" class="empty-state">Carregando denúncias...</p>
+    </section>
+
+    <!-- Minhas denúncias -->
+    <section class="section" id="minhas">
+      <span class="eyebrow">SEUS REGISTROS</span>
+      <h2>Minhas denúncias</h2>
+      <p class="muted">Informe o mesmo CPF e celular do seu primeiro envio para ver ou excluir as suas denúncias.</p>
+
+      <form id="myForm" class="panel lookup">
+        <div>
+          <label for="myCpf">CPF</label>
+          <input id="myCpf" required maxlength="14" inputmode="numeric" placeholder="000.000.000-00">
+        </div>
+        <div>
+          <label for="myPhone">Celular com DDD</label>
+          <input id="myPhone" type="tel" required maxlength="15" placeholder="(84) 90000-0000">
+        </div>
+        <button type="submit" class="btn btn-primary">Buscar</button>
+        <button type="reset" class="btn btn-outline">Limpar</button>
+      </form>
+      <p id="myMessage" class="message" role="status"></p>
+      <div id="myReports" class="reports-grid"></div>
     </section>
 
     <!-- Calendário de coleta -->

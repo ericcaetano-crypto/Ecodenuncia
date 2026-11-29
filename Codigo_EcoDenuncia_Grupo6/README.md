@@ -14,9 +14,12 @@ O site permite registrar pontos de descarte irregular de lixo e acompanhar a sit
 | `style.css` | Visual do site, dividido em seções numeradas, com ajustes para celular. |
 | `app.js` | Comunicação com o Supabase e funcionamento da página. |
 | `pessoas.sql` | Cria a tabela privada de pessoas e a função de envio. |
+| `minhas_denuncias.sql` | Funções para a pessoa consultar e excluir as próprias denúncias. |
 
 ## Funcionalidades
 - Identificação de quem denuncia (nome, CPF e celular), sem precisar de login.
+- "Minhas denúncias": consulta e exclusão usando CPF e celular.
+- Preenchimento do endereço pela localização (OpenStreetMap).
 - Cadastro de denúncia com título, tipo de resíduo, endereço, bairro, data e descrição.
 - Foto opcional (até 1,2 MB).
 - Localização opcional pelo navegador. As coordenadas são salvas no banco, mas não aparecem na tela.
@@ -34,6 +37,14 @@ Antes de usar, rode o arquivo `pessoas.sql` uma vez no Supabase (**SQL Editor �
 - Para ver quem enviou cada denúncia, abra `denuncias_com_pessoas` no Table Editor ou rode:
   `select * from denuncias_com_pessoas order by created_at desc;`
 - Para apagar os dados de uma pessoa, exclua primeiro as denúncias dela e depois a linha em `pessoas`.
+
+## Minhas denúncias
+Rode o arquivo `minhas_denuncias.sql` uma vez no Supabase, depois do `pessoas.sql`.
+Ele cria duas funções: `minhas_denuncias` (consulta) e `excluir_minha_denuncia`.
+
+## Endereço automático
+Ao permitir a localização, o site envia as coordenadas ao [Nominatim](https://nominatim.openstreetmap.org), do OpenStreetMap, e preenche os campos que estiverem vazios.
+O serviço é gratuito, mas tem [regras de uso](https://operations.osmfoundation.org/policies/nominatim/) (no máximo 1 pedido por segundo e crédito ao OpenStreetMap).
 
 ## Como executar
 1. Coloque os três arquivos (`index.html`, `style.css` e `app.js`) na mesma pasta.
@@ -85,6 +96,8 @@ Este é um protótipo e **não está pronto para uso real**:
 - As coordenadas não aparecem na tela, mas continuam salvas no banco.
 - Excluir uma denúncia não apaga a foto do Storage.
 - O calendário de coleta tem exemplos fictícios, que não são dados oficiais.
+- Quem souber o CPF e o celular de uma pessoa consegue ver e excluir as denúncias dela. Não há limite de tentativas.
+- O endereço sugerido pode estar errado ou incompleto e precisa ser conferido.
 - Sem login, não dá para confirmar que o CPF é de quem está enviando. O site só confere se o número é válido.
 - Se o CPF já estiver cadastrado, o nome e o celular antigos são mantidos.
 - Dados pessoais seguem a LGPD: nos testes, use dados fictícios.

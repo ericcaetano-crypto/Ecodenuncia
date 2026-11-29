@@ -163,6 +163,8 @@ footer small { color: var(--muted); }
   border-radius: 12px;
 }
 .location-box small { flex: 1; min-width: 180px; }
+.location-box .credit { flex-basis: 100%; color: var(--muted); }
+.credit a { text-decoration: underline; }
 fieldset { margin: 0 0 8px; padding: 0 0 16px; border: 0; border-bottom: 1px solid var(--line); }
 legend { padding: 0; color: var(--green); font-size: 13px; font-weight: 800; }
 .consent { display: flex; align-items: flex-start; gap: 10px; font-weight: 400; }
@@ -196,6 +198,9 @@ legend { padding: 0; color: var(--green); font-size: 13px; font-weight: 800; }
 .analysis { background: #e6edff; color: #34528f; }
 .resolved { background: #ddf3e4; color: #12603f; }
 .empty-state { padding: 28px; text-align: center; color: var(--muted); }
+.lookup { display: grid; grid-template-columns: 1fr 1fr auto auto; gap: 14px; align-items: end; margin-bottom: 16px; }
+.lookup label { margin-top: 0; }
+.report-body .btn-danger { margin-top: 12px; }
 
 /* ===== 7. Calendário de coleta ===== */
 .collection { background: var(--mint); align-items: center; }
@@ -237,7 +242,7 @@ dialog::backdrop { background: #0d2119b0; }
   nav { gap: 14px; }
   .stats { gap: 8px; }
   .stat { padding: 12px 4px; }
-  .inline-fields, .admin-row { grid-template-columns: 1fr; }
+  .inline-fields, .admin-row, .lookup { grid-template-columns: 1fr; }
   .filters { flex-direction: column; }
   .filters select { width: 100%; }
   .panel, .modal-content { padding: 20px; }

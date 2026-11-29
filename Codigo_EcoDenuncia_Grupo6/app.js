@@ -14,6 +14,7 @@ let reports = [];      // denúncias vindas do banco
 let coords = null;     // localização do usuário (não aparece na tela)
 let isAdmin = false;
 let loadFailed = false;
+let myData = null;     // CPF e celular usados em "Minhas denúncias"
 
 // Troca caracteres especiais para ninguém inserir HTML pelo formulário
 function escapeHTML(value) {
@@ -92,8 +93,11 @@ function renderStats() {
   $("resolvedReports").textContent = resolved;
 }
 
-// Monta o HTML de um cartão
-function reportCard(report) {
+// Monta o HTML de um cartão (com botão de excluir em "Minhas denúncias")
+function reportCard(report, canDelete = false) {
+  const deleteButton = canDelete
+    ? `<button type="button" class="btn btn-danger" data-my-id="${report.id}">Excluir minha denúncia</button>`
+    : "";
   const photo = report.photo_url
     ? `<img class="report-photo" src="${escapeHTML(report.photo_url)}" alt="Foto da denúncia" loading="lazy">`
     : "";
@@ -113,6 +117,7 @@ function reportCard(report) {
         <p class="report-place">📍 ${escapeHTML(report.location)} — ${escapeHTML(report.neighborhood)}</p>
         <p class="muted">${escapeHTML(report.description || "Sem descrição adicional.")}</p>
         <small class="report-date">${observed}Registrada em ${formatDate(report.created_at)}</small>
+        ${deleteButton}
       </div>
     </article>`;
 }
@@ -126,7 +131,7 @@ function renderReports() {
     return text.includes(query) && (status === "" || report.status === status);
   });
 
-  $("reportsList").innerHTML = filtered.map(reportCard).join("");
+  $("reportsList").innerHTML = filtered.map((report) => reportCard(report)).join("");
 
   // Escolhe a mensagem de acordo com a situação
   let message = "";
@@ -168,7 +173,33 @@ function renderAdmin() {
 function resetLocation() {
   coords = null;
   $("getLocation").textContent = "📍 Usar minha localização";
-  showMessage("locationMessage", "Opcional. Ajuda a encontrar o ponto exato.");
+  showMessage("locationMessage", "Opcional. Preenche o endereço automaticamente.");
+}
+
+// Pergunta ao OpenStreetMap qual é o endereço dessas coordenadas
+async function findAddress(latitude, longitude) {
+  const url = "https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=18&addressdetails=1" +
+    `&accept-language=pt-BR&lat=${latitude}&lon=${longitude}`;
+
+  const response = await fetch(url);
+  if (!response.ok) throw new Error("Serviço de endereço indisponível.");
+
+  const address = (await response.json()).address || {};
+  const street = [address.road, address.house_number].filter(Boolean).join(", ");
+  const city = address.city || address.town || address.village || "";
+
+  return {
+    location: street ? [street, city].filter(Boolean).join(" - ") : "",
+    neighborhood: address.suburb || address.neighbourhood || address.quarter || address.city_district || ""
+  };
+}
+
+// Preenche um campo só se estiver vazio, para não apagar o que a pessoa digitou
+function fillIfEmpty(id, value) {
+  const field = $(id);
+  if (!value || field.value.trim() !== "") return false;
+  field.value = value.slice(0, field.maxLength);
+  return true;
 }
 
 $("getLocation").addEventListener("click", () => {
@@ -178,14 +209,32 @@ $("getLocation").addEventListener("click", () => {
   }
 
   showMessage("locationMessage", "Buscando sua localização...");
+  $("getLocation").disabled = true; // evita vários pedidos seguidos
 
   navigator.geolocation.getCurrentPosition(
-    (position) => {
+    async (position) => {
       coords = position.coords;
       $("getLocation").textContent = "✓ Localização adicionada";
-      showMessage("locationMessage", "Ela será enviada junto com a denúncia.");
+      showMessage("locationMessage", "Procurando o endereço...");
+
+      try {
+        const address = await findAddress(coords.latitude, coords.longitude);
+        const filledLocation = fillIfEmpty("reportLocation", address.location);
+        const filledNeighborhood = fillIfEmpty("reportNeighborhood", address.neighborhood);
+
+        showMessage("locationMessage", filledLocation || filledNeighborhood
+          ? "Endereço sugerido. Confira e complete antes de enviar."
+          : "Localização adicionada. Confira ou digite o endereço.");
+      } catch (error) {
+        console.error(error);
+        showMessage("locationMessage", "Localização adicionada, mas digite o endereço.", true);
+      }
+      $("getLocation").disabled = false;
     },
-    () => showMessage("locationMessage", "Não foi possível obter a localização. Verifique a permissão.", true),
+    () => {
+      showMessage("locationMessage", "Não foi possível obter a localização. Verifique a permissão.", true);
+      $("getLocation").disabled = false;
+    },
     { enableHighAccuracy: true, timeout: 10000 }
   );
 });
@@ -264,7 +313,56 @@ $("reportForm").addEventListener("submit", async (event) => {
 $("searchReports").addEventListener("input", renderReports);
 $("statusFilter").addEventListener("change", renderReports);
 
-// ===== 8. Área administrativa =====
+// ===== 8. Minhas denúncias =====
+async function loadMyReports() {
+  const { data, error } = await supabaseClient.rpc("minhas_denuncias", myData);
+
+  if (error) {
+    console.error(error);
+    $("myReports").innerHTML = "";
+    showMessage("myMessage", "Não foi possível buscar suas denúncias.", true);
+    return;
+  }
+
+  $("myReports").innerHTML = data.map((report) => reportCard(report, true)).join("");
+  showMessage("myMessage", data.length ? "" : "Nenhuma denúncia encontrada para esses dados.");
+}
+
+$("myForm").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  myData = {
+    p_cpf: onlyDigits($("myCpf").value),
+    p_celular: onlyDigits($("myPhone").value)
+  };
+  showMessage("myMessage", "Buscando...");
+  await loadMyReports();
+});
+
+// "Limpar" apaga os dados e a lista (útil em computador compartilhado)
+$("myForm").addEventListener("reset", () => {
+  myData = null;
+  $("myReports").innerHTML = "";
+  showMessage("myMessage", "");
+});
+
+$("myReports").addEventListener("click", async (event) => {
+  const id = event.target.dataset.myId;
+  if (!id || !confirm("Deseja excluir esta denúncia permanentemente?")) return;
+
+  const { data, error } = await supabaseClient.rpc("excluir_minha_denuncia", { ...myData, p_id: id });
+
+  if (error || !data) {
+    console.error(error);
+    showMessage("myMessage", "Não foi possível excluir a denúncia.", true);
+    return;
+  }
+
+  await loadReports();   // atualiza a lista pública e os indicadores
+  await loadMyReports(); // atualiza a lista da pessoa
+  showMessage("myMessage", "Denúncia excluída.");
+});
+
+// ===== 9. Área administrativa =====
 
 // Mostra o login ou o painel, dependendo se o usuário já entrou
 function showAdminView() {
@@ -333,6 +431,6 @@ $("adminReports").addEventListener("click", async (event) => {
   await finishAdminAction(result, "Denúncia excluída.");
 });
 
-// ===== 9. Início =====
+// ===== 10. Início =====
 $("reportDate").value = today();
 loadReports();

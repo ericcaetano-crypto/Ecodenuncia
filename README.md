@@ -53,8 +53,9 @@ Projeto desenvolvido na disciplina de **PDS** do **IFRN**, pelo Grupo 6.
 |---|---|---|
 | Cadastro de denúncia | Título, tipo, endereço, bairro, data e descrição, sem login | ✅ Disponível |
 | Dados do denunciante | Nome, CPF e celular em tabela que o site não consegue ler | ✅ Disponível |
+| Minhas denúncias | Consulta e exclusão das próprias denúncias com CPF e celular | ✅ Disponível |
 | Foto da denúncia | Imagem de até 1,2 MB salva no Supabase Storage | ✅ Disponível |
-| Geolocalização | Opcional; as coordenadas são salvas, mas não aparecem na tela | ✅ Disponível |
+| Geolocalização | Opcional; sugere o endereço e salva as coordenadas sem exibi-las | ✅ Disponível |
 | Listagem de denúncias recentes | Cartões com foto, status e datas | ✅ Disponível |
 | Pesquisa e filtro | Busca por título, bairro, endereço ou tipo e filtro por status | ✅ Disponível |
 | Painel administrativo | Resumo por status, alteração de status e exclusão | ✅ Disponível (autenticação demonstrativa) |
@@ -71,6 +72,7 @@ Projeto desenvolvido na disciplina de **PDS** do **IFRN**, pelo Grupo 6.
 | Linguagens | HTML, CSS, JavaScript e SQL |
 | Banco de dados | Supabase (PostgreSQL) |
 | Armazenamento de fotos | Supabase Storage |
+| Endereço pela localização | Nominatim (© OpenStreetMap) |
 | Ferramentas | Git, GitHub, VS Code (extensão Live Server) |
 | Navegadores | Chrome, Firefox ou Edge atualizados |
 
@@ -97,7 +99,7 @@ Ou baixe o ZIP pelo GitHub (**Code → Download ZIP**) e extraia todos os arquiv
 
 A URL e a chave pública do Supabase ficam no começo do `app.js`. O projeto precisa da tabela `reports` e do bucket público `report-photos`.
 
-No painel do Supabase, abra **SQL Editor → New query**, cole o conteúdo de `pessoas.sql` e clique em **Run**. Se o banco do grupo já foi configurado, pule este passo.
+No painel do Supabase, abra **SQL Editor → New query**, cole o conteúdo de `pessoas.sql` e clique em **Run**. Em seguida, faça o mesmo com `minhas_denuncias.sql`. Pule os arquivos que o banco do grupo já tiver recebido.
 
 ### 3. Abrir a aplicação
 
@@ -130,6 +132,7 @@ Os dados pessoais **não** aparecem nesse painel. Quem tem acesso ao projeto no 
 - Sem login do cidadão, não é possível confirmar se o CPF pertence a quem enviou;
 - Se o CPF já estiver cadastrado, o nome e o celular antigos são mantidos;
 - Excluir uma denúncia não apaga a foto nem o cadastro da pessoa;
+- Quem souber o CPF e o celular de uma pessoa consegue ver e excluir as denúncias dela;
 - O calendário de coleta contém **exemplos fictícios**;
 - Dados pessoais seguem a **LGPD**: use apenas dados fictícios nos testes.
 
@@ -145,6 +148,7 @@ Ecodenuncia/
     ├── style.css              # Estilos responsivos
     ├── app.js                 # Funcionamento da página e integração com o Supabase
     ├── pessoas.sql            # Tabela de pessoas e função de envio
+    ├── minhas_denuncias.sql   # Consulta e exclusão pelo denunciante
     └── README.md              # Detalhes do código e do banco
 ```
 
